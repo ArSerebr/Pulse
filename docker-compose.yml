@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  pulse_info:
+    build:
+      context: ./pulse_info
+      dockerfile: Dockerfile
+    container_name: pulse_info
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - pulse_network
+    restart: unless-stopped
+
+  pulse_llm_core:
+    build:
+      context: ./pulse_llm_core
+      dockerfile: Dockerfile
+    container_name: pulse_llm_core
+    ports:
+      - "7999:7999"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - TPULSE_BASE_URL=http://pulse_info:8000/api
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+    depends_on:
+      - pulse_info
+    networks:
+      - pulse_network
+    restart: unless-stopped
+
+  pulse_bot:
+    build:
+      context: ./pulse_bot
+      dockerfile: Dockerfile
+    container_name: pulse_bot
+    environment:
+      - PYTHONUNBUFFERED=1
+      - BOT_TOKEN=${BOT_TOKEN}
+      - LLM_SERVICE_URL=http://pulse_llm_core:7999/api/v1
+    depends_on:
+      - pulse_llm_core
+    networks:
+      - pulse_network
+    restart: unless-stopped
+
+networks:
+  pulse_network:
+    driver: bridge
+

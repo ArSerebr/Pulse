@@ -1,0 +1,7 @@
+requests
+asyncio
+httpx
+fake_useragent
+pydantic
+fastapi
+uvicorn
